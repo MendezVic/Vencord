@@ -33,26 +33,30 @@ function sleep(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function getJoinedThreadIds(guildId: string) {
+function getJoinedThreads(guildId: string) {
     const joinedThreads = ActiveJoinedThreadsStore.getActiveJoinedThreadsForGuild(guildId);
-    const ids: Set<string> = new Set();
+    const threads: Channel[] = [];
 
-    for (const parentId of Object.keys(joinedThreads)) {
-        const threads = joinedThreads[parentId];
-        for (const threadId of Object.keys(threads || {})) {
-            ids.add(threadId);
+    for (const parentThreads of Object.values(joinedThreads)) {
+        for (const { channel } of Object.values(parentThreads)) {
+            threads.push(channel);
         }
     }
 
-    return ids;
+    return threads;
 }
 
 async function leaveForumPostsForGuild(guild: Guild) {
     const currentUserId = UserStore.getCurrentUser()?.id;
-    const allThreads = ChannelStore.getAllThreadsForGuild(guild.id) ?? [];
-    const joinedThreadIds = getJoinedThreadIds(guild.id);
+    const joinedThreads = getJoinedThreads(guild.id);
+    const joinedThreadIds = new Set(joinedThreads.map(thread => thread.id));
+    const threadsById = new Map((ChannelStore.getAllThreadsForGuild(guild.id) ?? []).map(thread => [thread.id, thread]));
 
-    const threads = allThreads.filter((thread: Channel) => {
+    for (const thread of joinedThreads) {
+        threadsById.set(thread.id, thread);
+    }
+
+    const threads = [...threadsById.values()].filter(thread => {
         if (!thread.isForumPost()) return false;
         if (!settings.store.includeArchivedPosts && thread.isArchivedThread()) return false;
         if (settings.store.skipCreatedPosts && currentUserId && thread.ownerId === currentUserId) return false;

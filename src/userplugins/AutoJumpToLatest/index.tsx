@@ -5,11 +5,13 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import { Heading } from "@components/Heading";
+import { Paragraph } from "@components/Paragraph";
 import { Devs } from "@utils/constants";
 import { Margins } from "@utils/margins";
 import definePlugin, { OptionType } from "@utils/types";
 import type { Guild } from "@vencord/discord-types";
-import { ChannelStore, Forms, GuildStore, MessageActions, ReadStateStore, SearchableSelect, SelectedChannelStore, useMemo } from "@webpack/common";
+import { ChannelStore, GuildStore, MessageActions, ReadStateStore, SearchableSelect, SelectedChannelStore, useMemo } from "@webpack/common";
 
 interface ChannelSelectEvent {
     type: "CHANNEL_SELECT";
@@ -42,10 +44,10 @@ function ServerSelectSetting({ setValue }: { setValue(value: string): void; }) {
 
     return (
         <section className={Margins.bottom16}>
-            <Forms.FormTitle tag="h3">Server</Forms.FormTitle>
-            <Forms.FormText className={Margins.bottom8}>
+            <Heading className={Margins.bottom8}>Server</Heading>
+            <Paragraph className={Margins.bottom8}>
                 Only auto-jump in this server.
-            </Forms.FormText>
+            </Paragraph>
 
             <SearchableSelect
                 options={options}
